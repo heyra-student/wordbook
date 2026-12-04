@@ -1,6 +1,6 @@
 // 한 번 열어 두면 인터넷 없이도 단어장이 열리게 해 주는 파일
-const CACHE = 'wordbook-v1';
-const FILES = ['./', './index.html', './words.json', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'wordbook-v2';
+const FILES = ['./', './index.html', './words.json', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
