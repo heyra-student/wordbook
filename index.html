@@ -37,6 +37,7 @@ h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;text-wrap:balance}
 .bar{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--hl);transition:width .4s}
 .prog{margin-top:6px;font-size:14px;color:#d5ddf7}
+.ver{margin-top:2px;font-size:13px;color:#b9c6f0}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .in{max-width:860px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
 nav button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);white-space:nowrap}
@@ -47,7 +48,7 @@ nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);co
   <p class="lead">월~토는 단어 10개와 생활 문장을 새기고, 일요일에는 그 주에 공부한 단어로 시험을 봐요.</p>
   <div class="bar"><i id="barFill"></i></div>
   <div class="prog" id="progTxt">단어를 불러오는 중이에요…</div>
-</div></header>
+<div class="ver">버전 12.06 · 말하기</div></div></header>
 <nav><div class="in" id="tabs">
   <button data-v="home" aria-pressed="true">오늘 공부</button>
   <button data-v="opic" aria-pressed="false">오픽</button>
@@ -619,7 +620,7 @@ let OP=null;
 if(!S.opic)S.opic={};
 const sayAll=arr=>{try{speechSynthesis.cancel();arr.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)})}catch(e){}};
 const stopSay=()=>{try{speechSynthesis.cancel()}catch(e){}};
-function loadOP(cb){if(OP)return cb();app.innerHTML='<div class="empty">오픽 문제를 불러오는 중이에요…</div>';fetch('opic.json').then(r=>r.json()).then(d=>{OP=d;cb()}).catch(()=>{app.innerHTML='<div class="empty">오픽 문제를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</div>'})}
+function loadOP(cb){if(OP)return cb();app.innerHTML='<div class="empty">오픽 문제를 불러오는 중이에요…</div>';fetch('opic.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{OP=d;cb()}).catch(()=>{app.innerHTML='<div class="empty">오픽 문제를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</div>'})}
 function todayTopic(){const T=OP.topics,min=Math.min(...T.map(t=>(S.opic[t.id]||{}).n||0)),cand=T.filter(t=>((S.opic[t.id]||{}).n||0)===min);const d=Math.floor(pd(today())/864e5);return cand[d%cand.length]}
 function opic(){
   clearT();stopSay();
@@ -726,8 +727,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='1'&&bad)bad.click();else if(e.key==='2'&&good)good.click();else if((e.key==='Enter'||e.key===' ')&&nx){e.preventDefault();nx.click()}
 });
 
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-fetch('words.json').then(r=>r.json()).then(d=>{W=d;prog();home()}).catch(()=>{
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+fetch('words.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{W=d;prog();home()}).catch(()=>{
   app.innerHTML='<div class="empty">단어를 불러오지 못했어요. 페이지를 새로 고쳐 주세요.</div>';
 });
 }

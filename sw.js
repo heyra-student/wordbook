@@ -1,5 +1,5 @@
 // 한 번 열어 두면 인터넷 없이도 단어장이 열리게 해 주는 파일
-const CACHE = 'wordbook-v6';
+const CACHE = 'wordbook-v7';
 const FILES = ['./', './index.html', './words.json', './opic.json', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-store' })
       .then(res => {
         if (res.ok && new URL(e.request.url).origin === location.origin) {
           const copy = res.clone();
