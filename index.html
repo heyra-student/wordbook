@@ -48,7 +48,7 @@ nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);co
   <p class="lead">월~토는 단어 10개와 생활 문장을 새기고, 일요일에는 그 주에 공부한 단어로 시험을 봐요.</p>
   <div class="bar"><i id="barFill"></i></div>
   <div class="prog" id="progTxt">단어를 불러오는 중이에요…</div>
-<div class="ver">버전 12.06 · 말하기</div></div></header>
+<div class="ver">버전 12.06-2 · 말하기</div></div></header>
 <nav><div class="in" id="tabs">
   <button data-v="home" aria-pressed="true">오늘 공부</button>
   <button data-v="opic" aria-pressed="false">오픽</button>
@@ -382,7 +382,9 @@ function grade(user,ans){
 }
 const firsts=x=>x.split(' ').map(t=>t[0]+'…').join(' ');
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-let srOff=false,srNow=null;
+const iosApp=/iPhone|iPad|iPod/.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+let srOff=iosApp,srNow=null;
+const srNote=()=>(!SRC||srOff)?'<p class="note srnote">'+(iosApp?'아이폰 홈 화면 앱에서는 음성 인식이 안 돼요. <b>사파리</b>에서 열면 앱이 직접 맞았는지 확인해 줘요.':'이 기기에서는 음성 인식이 안 돼요. 말해 본 다음 정답 보기로 스스로 채점해요.')+'</p>':'';
 function listen(onText,onState){
   if(!SRC||srOff){onState('off');return}
   try{if(srNow)srNow.abort()}catch(e){}
@@ -403,7 +405,7 @@ function sTest(){
   app.innerHTML='<div class="card">'+head(2,si,SN.length)+'<div class="pic" style="font-size:56px" aria-hidden="true">'+esc(w.p)+'</div><div class="mean" style="font-size:21px">'+esc(w.t)+'</div>'+
     '<p class="hint">이 말을 영어로 <b>소리 내어</b> 말해 보세요. 오늘 단어: <b class="en">'+esc(w.e)+'</b></p><div class="hintline en" id="hl"></div>'+
     '<div class="heard" id="heard"></div><div class="msg" id="msg"></div><div id="cor"></div>'+
-    '<div class="row" id="sb">'+micBtn()+'<button class="say" id="hint">힌트</button><button class="say" id="show">정답 보기</button></div></div>';
+    srNote()+'<div class="row" id="sb">'+micBtn()+'<button class="say" id="hint">힌트</button><button class="say" id="show">정답 보기</button></div></div>';
   const msg=document.getElementById('msg'),heard=document.getElementById('heard');
   const reveal=()=>{document.getElementById('cor').innerHTML='<div class="sent"><div class="e en">'+esc(ans)+'</div><div class="k">정답 문장</div></div>';say(ans)};
   const next=()=>{document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
