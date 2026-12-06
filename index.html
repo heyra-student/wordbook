@@ -499,7 +499,7 @@ function tq(){
   let h='<div class="card"><div class="top"><span>주간 시험 '+(ti+1)+' / '+TT.length+'</span><span>맞힌 문제 '+tScore+'</span></div><div class="sbar"><i style="width:'+(ti/TT.length*100)+'%"></i></div><div class="timer"><i class="run t20"></i></div>';
   if(type==='mean')h+='<div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div><p class="hint">이 뜻의 영어 단어를 <b>소리 내어</b> 말해요</p>';
   else h+='<div class="sent"><div class="e en">'+esc(w.s).replace(/\{(.*?)\}/,'_____')+'</div><div class="k">'+esc(w.t)+'</div></div><p class="hint">빈칸에 들어갈 단어를 <b>소리 내어</b> 말해요</p>';
-  h+='<div class="hintline en" id="hl">'+esc(blanks(w.e))+'</div><div class="heard" id="heard"></div><div class="msg" id="msg"></div><div class="row" id="sb">'+micBtn()+'<button class="say" id="hint">첫 글자 힌트</button><button class="say" id="show">정답 보기</button></div></div>';
+  h+='<div class="hintline en" id="hl">'+esc(blanks(w.e))+'</div><div class="heard" id="heard"></div><div class="msg" id="msg"></div>'+srNote()+'<div class="row" id="sb">'+micBtn()+'<button class="say" id="hint">첫 글자 힌트</button><button class="say" id="show">정답 보기</button></div></div>';
   app.innerHTML=h;
   const m=document.getElementById('msg');
   const end=(ok,why)=>{
