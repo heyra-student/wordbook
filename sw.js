@@ -1,5 +1,5 @@
 // 한 번 열어 두면 인터넷 없이도 단어장이 열리게 해 주는 파일
-const CACHE = 'wordbook-v8';
+const CACHE = 'wordbook-v9';
 const FILES = ['./', './index.html', './words.json', './opic.json', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -48,7 +48,7 @@ nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);co
   <p class="lead">월~토는 단어 10개와 생활 문장을 새기고, 일요일에는 그 주에 공부한 단어로 시험을 봐요.</p>
   <div class="bar"><i id="barFill"></i></div>
   <div class="prog" id="progTxt">단어를 불러오는 중이에요…</div>
-<div class="ver">버전 12.06-2 · 말하기</div></div></header>
+<div class="ver">버전 12.06-3</div></div></header>
 <nav><div class="in" id="tabs">
   <button data-v="home" aria-pressed="true">오늘 공부</button>
   <button data-v="opic" aria-pressed="false">오픽</button>
@@ -231,7 +231,7 @@ function home(){
   const ls=lastSun(),lw=weekWords(ls);
   if(lw.length&&!(S.log[ls]||{}).test)h+='<div class="row"><button class="btn" id="lastT">지난주 시험을 아직 안 봤어요 · '+lw.length+'개 시험 보기</button></div>';
   h+='<div class="row"><button class="btn" id="opT">오늘의 오픽 질문 연습하기</button></div>';
-  h+='<p class="hint">1단계 카드: 영어 → 그림 → 뜻 / 2단계 거꾸로 카드: 뜻 → 그림 → 영어. 카드를 누르면 바로 다음 단계로 넘어가요.<br>컴퓨터에서는 1번 키 = 몰라요, 2번 키 = 알아요.</p></div>';
+  h+='<p class="hint">카드: 영어 → 그림 → 뜻 순서로 저절로 나와요. 카드를 누르면 바로 다음 단계로 넘어가요.<br>컴퓨터에서는 1번 키 = 몰라요, 2번 키 = 알아요.</p></div>';
   app.innerHTML=h;
   const go=document.getElementById('go');if(go)go.onclick=()=>startSession(dueList().slice(0,30).concat(newList(S.daily)));
   const mo=document.getElementById('more');if(mo)mo.onclick=()=>startSession(newList(S.daily));
@@ -284,8 +284,7 @@ function unknown(){
   S.prog[w.e]={lv:0,due:today(),seen:today()};markW(w.e,'카드',false);save();
   phase=2;shown=true;drawCard();say(plain(w.s));
 }
-function finishCards(){startReverse(seen)}
-function afterCards(){
+function finishCards(){
   const t=today();
   markStreak();
   S.doneDate=t;const L=S.log[t]||{};L.new=[...new Set((L.new||[]).concat(sessNew))];L.done=true;S.log[t]=L;save();prog();
@@ -294,33 +293,6 @@ function afterCards(){
   if(pool.length)startSent(pool);else endScreen(null);
 }
 
-/* ---------- 2단계 거꾸로 카드: 뜻 → 그림 → 영어 ---------- */
-let RQ=[],rTotal=0,rFailed=new Set(),rShown=false;
-const blanks=e=>e.split(' ').map(x=>'_ '.repeat(x.length).trim()).join('   ');
-function startReverse(list){
-  if(!list.length){afterCards();return}
-  RQ=shuf(list);rTotal=list.length;rFailed=new Set();
-  app.innerHTML='<div class="card"><div class="big">2단계 거꾸로 카드</div><p class="hint">이번에는 한국어 뜻과 그림을 보고 <b>영어를 스스로 떠올려요.</b><br>소리 내어 말해 본 다음 정답을 확인하세요. 몰랐던 단어는 다시 나와요.</p><div class="row"><button class="btn main" id="rgo">시작</button></div></div>';
-  document.getElementById('rgo').onclick=()=>{rShown=false;rDraw()};
-}
-function rDraw(){
-  clearT();
-  if(!RQ.length){afterCards();return}
-  const w=RQ[0],doneN=rTotal-new Set(RQ.map(x=>x.e)).size;
-  let h='<div class="card"><div class="top"><span>'+doneN+' / '+rTotal+(rFailed.has(w.e)?' · 다시 보는 단어':'')+'</span><span class="tag">② 뜻 → 영어</span></div><div class="sbar"><i style="width:'+(doneN/rTotal*100)+'%"></i></div>';
-  h+='<div class="stage" id="stage"><div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div>';
-  if(!rShown)h+='<div class="hintline en">'+esc(blanks(w.e))+'</div><p class="hint">영어로 뭐였죠? 입으로 말해 본 다음 눌러요.</p></div><div class="row"><button class="btn main" id="nx">정답 보기</button></div>';
-  else h+='<div class="word en"><mark>'+esc(w.e)+'</mark></div><div class="sent"><div class="e en">'+hi(w.s)+'</div><div class="k">'+esc(w.t)+'</div></div></div><div class="row"><button class="say" id="sw">다시 듣기</button></div><div class="row"><button class="btn no" id="bad">몰랐어요</button><button class="btn ok" id="good">떠올렸어요</button></div>';
-  h+='</div>';app.innerHTML=h;
-  const reveal=()=>{if(!rShown){rShown=true;rDraw();say(w.e)}};
-  document.getElementById('stage').onclick=reveal;
-  const nx=document.getElementById('nx');if(nx)nx.onclick=reveal;
-  const sw=document.getElementById('sw');if(sw)sw.onclick=()=>say(w.e+'. '+plain(w.s));
-  const g=document.getElementById('good');if(g)g.onclick=()=>{RQ.shift();rShown=false;rDraw()};
-  const b=document.getElementById('bad');if(b)b.onclick=()=>{
-    if(!rFailed.has(w.e)){rFailed.add(w.e);markW(w.e,'거꾸로 카드',false);const p=S.prog[w.e];if(p){p.lv=Math.min(p.lv,1);p.due=addDays(1)}save()}
-    RQ.push(RQ.shift());rShown=false;rDraw()};
-}
 
 /* ---------- 문장: 학습 → 스피드 게임 → 테스트 ---------- */
 let SN=[],si=0,sDone=[],sMiss=0,sPerfect=0,sHint=0,sScore=0,sCombo=0,sRight=0;
@@ -346,7 +318,7 @@ function sLearn(){
 }
 function stageIntro(st){
   clearT();
-  const txt=st===1?'방금 본 문장의 빈칸에 들어갈 단어를 10초 안에 골라요. 빨리, 연속으로 맞힐수록 점수가 커져요.':'한국어 문장을 보고 영어로 소리 내어 말해요. 마이크로 말하면 휴대폰이 듣고 확인해 줘요. 안 되면 정답을 보고 스스로 채점해요.';
+  const txt=st===1?'방금 본 문장의 빈칸에 들어갈 단어를 10초 안에 골라요. 빨리, 연속으로 맞힐수록 점수가 커져요.':'한국어 뜻을 보고 영어 단어 조각을 순서대로 눌러 문장을 완성해요. 힌트 없이 한 번에 맞히면 성공이에요.';
   app.innerHTML='<div class="card"><div class="big">'+STG[st]+'</div><p class="hint">'+txt+'</p><div class="row"><button class="btn main" id="sgo">시작</button></div></div>';
   document.getElementById('sgo').onclick=()=>{si=0;sCombo=0;SN=shuf(SN);st===1?sGame():sTest()};
 }
@@ -370,64 +342,22 @@ function sGame(){
   app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>end(c[+b.dataset.i]));
   timers.push(setTimeout(()=>end(null),10000));
 }
-const NOAP={dont:"don't",doesnt:"doesn't",didnt:"didn't",cant:"can't",wont:"won't",isnt:"isn't",arent:"aren't",wasnt:"wasn't",werent:"weren't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",havent:"haven't",hasnt:"hasn't",lets:"let's",im:"i'm",ive:"i've",youre:"you're",theyre:"they're",whats:"what's",thats:"that's",theres:"there's",heres:"here's",wheres:"where's",its:"it's",youll:"you'll",youve:"you've"};
-const norm=x=>(' '+x.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[a-z]+/g,t=>NOAP[t]||t)+' ').replace(/won't/g,'will not').replace(/can't/g,'can not').replace(/cannot/g,'can not').replace(/n't/g,' not').replace(/let's/g,'let us').replace(/'ll/g,' will').replace(/'re/g,' are').replace(/'m /g,' am ').replace(/'d /g,' would ').replace(/'ve/g,' have').replace(/'s /g,' is ').replace(/[^a-z0-9' -]/g,' ').replace(/\s+/g,' ').trim();
-const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
-const close=(a,b)=>a===b||(b.length>=5&&lev(a,b)<=1);
-function grade(user,ans){
-  const u=norm(user).split(' ').filter(Boolean),a=norm(ans).split(' ').filter(Boolean);
-  if(u.join(' ')===a.join(' '))return{ok:true,slip:false};
-  if(u.length===a.length&&u.every((x,i)=>close(x,a[i])))return{ok:true,slip:true};
-  return{ok:false,miss:new Set(a.filter(x=>!u.includes(x)))};
-}
-const firsts=x=>x.split(' ').map(t=>t[0]+'…').join(' ');
-const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-const iosApp=/iPhone|iPad|iPod/.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
-let srOff=iosApp,srNow=null;
-const srNote=()=>(!SRC||srOff)?'<p class="note srnote">'+(iosApp?'아이폰 홈 화면 앱에서는 음성 인식이 안 돼요. <b>사파리</b>에서 열면 앱이 직접 맞았는지 확인해 줘요.':'이 기기에서는 음성 인식이 안 돼요. 말해 본 다음 정답 보기로 스스로 채점해요.')+'</p>':'';
-function listen(onText,onState){
-  if(!SRC||srOff){onState('off');return}
-  try{if(srNow)srNow.abort()}catch(e){}
-  const r=new SRC();srNow=r;r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;let got=false;
-  r.onresult=e=>{got=true;const alts=[];for(const res of e.results)for(let k=0;k<res.length;k++)alts.push(res[k].transcript);onText(alts)};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){srOff=true;onState('off')}else onState(e.error==='no-speech'?'nospeech':'err')};
-  r.onend=()=>{srNow=null;if(!got)onState('end')};
-  try{r.start();onState('on')}catch(e){srOff=true;onState('off')}
-}
-function stopListen(){try{if(srNow)srNow.abort()}catch(e){}srNow=null}
-const sentOk=(alts,ans)=>{const a=norm(ans).split(' ').filter(Boolean);return alts.some(alt=>{if(grade(alt,ans).ok)return true;const u=norm(alt).split(' ');return a.filter(x=>u.some(y=>close(y,x))).length/a.length>=.8})};
-const wordOk=(alts,e)=>{const t=norm(e);return alts.some(alt=>{const n=norm(alt);return (' '+n+' ').includes(' '+t+' ')||n.split(' ').some(y=>t.indexOf(' ')<0&&close(y,t))})};
-const micBtn=()=>(SRC&&!srOff)?'<button class="btn main mic" id="mic">🎤 말하기</button>':'';
 function sTest(){
-  clearT();stopListen();
+  clearT();
   if(si>=SN.length){const t=today(),L=S.log[t]||{};L.sent={n:SN.length,ok:sPerfect,game:sScore};S.log[t]=L;save();endScreen(null,{n:SN.length,perfect:sPerfect,score:sScore});return}
-  const w=SN[si],ans=plain(w.s);let hint=0,tries=0,fin=false;
+  const w=SN[si],T=toks(w),order=shuf(T.map((t,i)=>i));sDone=[];sMiss=0;sHint=0;
   app.innerHTML='<div class="card">'+head(2,si,SN.length)+'<div class="pic" style="font-size:56px" aria-hidden="true">'+esc(w.p)+'</div><div class="mean" style="font-size:21px">'+esc(w.t)+'</div>'+
-    '<p class="hint">이 말을 영어로 <b>소리 내어</b> 말해 보세요. 오늘 단어: <b class="en">'+esc(w.e)+'</b></p><div class="hintline en" id="hl"></div>'+
-    '<div class="heard" id="heard"></div><div class="msg" id="msg"></div><div id="cor"></div>'+
-    srNote()+'<div class="row" id="sb">'+micBtn()+'<button class="say" id="hint">힌트</button><button class="say" id="show">정답 보기</button></div></div>';
-  const msg=document.getElementById('msg'),heard=document.getElementById('heard');
-  const reveal=()=>{document.getElementById('cor').innerHTML='<div class="sent"><div class="e en">'+esc(ans)+'</div><div class="k">정답 문장</div></div>';say(ans)};
-  const next=()=>{document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
-    document.getElementById('lis2').onclick=()=>say(ans);document.getElementById('nx2').onclick=()=>{si++;sTest()}};
-  const finish=(ok,text)=>{if(fin)return;fin=true;stopListen();if(ok&&hint===0&&tries===0)sPerfect++;if(!ok)markW(w.e,'문장 테스트',false);msg.className='msg '+(ok?'ok':'no');msg.textContent=text;reveal();next()};
-  const selfGrade=()=>{stopListen();reveal();msg.className='msg';msg.textContent='내가 말한 문장과 비슷했나요?';
-    document.getElementById('sb').innerHTML='<button class="btn no" id="sbad">못 했어요</button><button class="btn ok" id="sgood">말했어요</button>';
-    document.getElementById('sgood').onclick=()=>{fin=false;finish(true,'좋아요! 한 번 더 따라 말해 보세요.')};
-    document.getElementById('sbad').onclick=()=>{fin=false;finish(false,'괜찮아요. 정답을 3번 따라 말해 보세요.')}};
-  const mic=document.getElementById('mic');
-  if(mic)mic.onclick=()=>listen(alts=>{
-      heard.textContent='들은 말: "'+alts[0]+'"';
-      if(sentOk(alts,ans))finish(true,hint||tries?'정답!':'완벽해요! 한 번에 맞혔어요.');
-      else{tries++;if(tries<2){msg.className='msg no';msg.textContent='조금 달라요. 한 번 더 말해 보세요. (힌트를 봐도 돼요)'}else finish(false,'아쉬워요. 정답 문장을 따라 말해 보세요.')}
-    },st=>{const m=document.getElementById('mic');if(!m)return;
-      if(st==='on'){m.textContent='듣는 중… 말하세요';m.classList.add('on')}
-      else{m.textContent='🎤 말하기';m.classList.remove('on')}
-      if(st==='off'){m.remove();msg.className='msg';msg.textContent='이 기기에서는 말하기 인식이 안 돼요. 말해 본 다음 정답 보기를 눌러 스스로 채점해요.'}
-      if(st==='nospeech'){msg.className='msg no';msg.textContent='소리가 안 들렸어요. 다시 눌러 말해 보세요.'}});
-  document.getElementById('show').onclick=selfGrade;
-  document.getElementById('hint').onclick=()=>{hint++;const hl=document.getElementById('hl');
-    if(hint===1)hl.textContent=firsts(ans);else{const T=toks(w),k=Math.ceil(T.length/2);hl.textContent=T.slice(0,k).join(' ')+' '+T.slice(k).map(t=>t[0]+'…').join(' ')}};
+    '<div class="slots" id="slots"></div><div class="toks">'+order.map(i=>'<button class="tok en" data-i="'+i+'">'+esc(T[i])+'</button>').join('')+'</div><div class="msg" id="msg"></div><div class="row" id="sb"><button class="say" id="hint">힌트 (다음 단어)</button></div></div>';
+  const slots=document.getElementById('slots'),msg=document.getElementById('msg');
+  const put=b=>{b.disabled=true;b.classList.add('used');sDone.push(b.textContent);slots.insertAdjacentHTML('beforeend','<span class="slot en">'+esc(b.textContent)+'</span>');
+    if(sDone.length===T.length){const ok=sMiss===0&&sHint===0;if(ok)sPerfect++;
+      msg.className='msg '+(ok?'ok':'no');msg.textContent=ok?'성공! 한 번에 맞혔어요.':'완성! (틀림 '+sMiss+'번, 힌트 '+sHint+'번) 한 번 더 들어 봐요.';slots.classList.add('full');say(plain(w.s));
+      document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
+      document.getElementById('lis2').onclick=()=>say(plain(w.s));document.getElementById('nx2').onclick=()=>{si++;sTest()}}};
+  app.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{
+    if(b.textContent===T[sDone.length]){put(b);if(sDone.length<T.length)msg.textContent=''}
+    else{sMiss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');msg.className='msg no';msg.textContent='다음에 올 단어가 아니에요'}});
+  document.getElementById('hint').onclick=()=>{if(sDone.length>=T.length)return;sHint++;const nb=[...app.querySelectorAll('.tok:not(.used)')].find(b=>b.textContent===T[sDone.length]);if(nb)put(nb)};
 }
 
 /* ---------- 스피드 게임 ---------- */
@@ -478,7 +408,7 @@ function sundayHome(){
   let h='<div class="card"><div class="top"><span>일요일은 시험 보는 날</span><span class="tag">'+shift(sun,-6).slice(5).replace('-','/')+' ~ '+shift(sun,-1).slice(5).replace('-','/')+'</span></div>';
   if(!ws.length)h+='<div class="mean">이번 주에 공부한 단어가 없어요</div><p class="hint">내일(월요일)부터 하루 10개씩 시작해요.</p>';
   else if(T)h+='<div class="big">'+T.score+' / '+T.n+'</div><p class="hint">이번 주 시험을 봤어요'+(T.best>T.score?' · 최고 '+T.best+'점':'')+'. 내일부터 새 단어를 공부해요.</p><div class="row"><button class="btn" id="tr">다시 보기</button>'+(T.wrongs&&T.wrongs.length?'<button class="btn main" id="tw">틀린 '+T.wrongs.length+'개 다시 공부하기</button>':'')+'</div>';
-  else h+='<div class="big">'+ws.length+'문제</div><p class="hint">이번 주 '+days+'일 동안 공부한 단어 '+ws.length+'개를 시험 봐요.<br>한국어를 보고 영어를 <b>소리 내어 말해요.</b> 마이크로 말하면 휴대폰이 확인해 주고, 안 되면 정답을 보고 스스로 채점해요. 문제마다 20초예요. 약 '+Math.max(1,Math.ceil(ws.length*14/60))+'분 걸려요.</p><div class="row"><button class="btn main" id="ts">시험 시작</button></div>';
+  else h+='<div class="big">'+ws.length+'문제</div><p class="hint">이번 주 '+days+'일 동안 공부한 단어 '+ws.length+'개를 시험 봐요.<br>문제마다 10초 안에 답을 골라요. 약 '+Math.max(1,Math.ceil(ws.length*6/60))+'분 걸려요.</p><div class="row"><button class="btn main" id="ts">시험 시작</button></div>';
   h+='<div class="row"><button class="btn" id="opT">오늘의 오픽 질문 연습하기</button></div>';
   h+='<div class="stats"><div><b>'+days+'일</b><span>이번 주 공부</span></div><div><b>'+streakNow()+'일</b><span>연속 공부</span></div><div><b>'+learned()+'</b><span>공부한 단어</span></div></div></div>';
   app.innerHTML=h;
@@ -493,34 +423,26 @@ function startTest(sun){
   tSun=sun;TT=shuf(ws).map(w=>({w,type:(/\{.*\}/.test(w.s)&&Math.random()<.5)?'blank':'mean'}));ti=0;tScore=0;tWrong=[];tq();
 }
 function tq(){
-  clearT();stopListen();
+  clearT();
   if(ti>=TT.length){endTest();return}
-  const {w,type}=TT[ti];let hint=false,over=false;
-  let h='<div class="card"><div class="top"><span>주간 시험 '+(ti+1)+' / '+TT.length+'</span><span>맞힌 문제 '+tScore+'</span></div><div class="sbar"><i style="width:'+(ti/TT.length*100)+'%"></i></div><div class="timer"><i class="run t20"></i></div>';
-  if(type==='mean')h+='<div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div><p class="hint">이 뜻의 영어 단어를 <b>소리 내어</b> 말해요</p>';
-  else h+='<div class="sent"><div class="e en">'+esc(w.s).replace(/\{(.*?)\}/,'_____')+'</div><div class="k">'+esc(w.t)+'</div></div><p class="hint">빈칸에 들어갈 단어를 <b>소리 내어</b> 말해요</p>';
-  h+='<div class="hintline en" id="hl">'+esc(blanks(w.e))+'</div><div class="heard" id="heard"></div><div class="msg" id="msg"></div>'+srNote()+'<div class="row" id="sb">'+micBtn()+'<button class="say" id="hint">첫 글자 힌트</button><button class="say" id="show">정답 보기</button></div></div>';
+  const {w,type}=TT[ti],c=shuf([w].concat(shuf(all().filter(x=>x.e!==w.e)).slice(0,3)));
+  let h='<div class="card"><div class="top"><span>주간 시험 '+(ti+1)+' / '+TT.length+'</span><span>맞힌 문제 '+tScore+'</span></div><div class="sbar"><i style="width:'+(ti/TT.length*100)+'%"></i></div><div class="timer"><i class="run"></i></div>';
+  if(type==='mean')h+='<div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div><p class="hint">이 뜻의 영어를 고르세요</p>';
+  else h+='<div class="sent"><div class="e en">'+esc(w.s).replace(/\{(.*?)\}/,'_____')+'</div><div class="k">'+esc(w.t)+'</div></div><p class="hint">빈칸에 들어갈 단어를 고르세요</p>';
+  h+='<div class="choices">'+c.map((x,i)=>'<button class="en" data-i="'+i+'">'+esc(x.e)+'</button>').join('')+'</div><div class="msg" id="msg"></div></div>';
   app.innerHTML=h;
-  const m=document.getElementById('msg');
-  const end=(ok,why)=>{
-    if(over)return;over=true;clearT();stopListen();
-    app.querySelector('.timer i').style.animationPlayState='paused';document.getElementById('hl').textContent=w.e;
-    if(ok){tScore++;m.className='msg ok';m.textContent='정답! '+w.e}
-    else{tWrong.push(w.e);markW(w.e,'일요일 시험',why==='time');const p=S.prog[w.e];if(p){p.lv=0;p.due=addDays(1)}save();m.className='msg no';m.textContent=(why==='time'?'시간 끝! ':'')+'정답은 '+w.e+' ('+w.k+')'}
-    say(w.e);document.getElementById('sb').innerHTML='';timers.push(setTimeout(()=>{ti++;tq()},ok?1100:2400));
+  let over=false;
+  const end=pick=>{
+    if(over)return;over=true;clearT();
+    const ok=pick&&pick.e===w.e,m=document.getElementById('msg');
+    app.querySelector('.timer i').style.animationPlayState='paused';
+    app.querySelectorAll('.choices button').forEach(x=>{x.disabled=true;const v=c[+x.dataset.i];if(v.e===w.e)x.classList.add('right');else if(pick&&v.e===pick.e)x.classList.add('bad')});
+    if(ok){tScore++;m.className='msg ok';m.textContent='정답!'}
+    else{tWrong.push(w.e);markW(w.e,'일요일 시험',!pick);const p=S.prog[w.e];if(p){p.lv=0;p.due=addDays(1)}save();m.className='msg no';m.textContent=(pick?'아쉬워요! ':'시간 끝! ')+w.e+' = '+w.k}
+    timers.push(setTimeout(()=>{ti++;tq()},ok?700:1800));
   };
-  const mic=document.getElementById('mic');
-  if(mic)mic.onclick=()=>listen(alts=>{document.getElementById('heard').textContent='들은 말: "'+alts[0]+'"';if(wordOk(alts,w.e))end(true);else{m.className='msg no';m.textContent='다시 한 번 말해 보세요.'}},
-    st=>{const b=document.getElementById('mic');if(!b)return;if(st==='on'){b.textContent='듣는 중… 말하세요';b.classList.add('on')}else{b.textContent='🎤 말하기';b.classList.remove('on')}
-      if(st==='off'){b.remove();m.className='msg';m.textContent='이 기기에서는 말하기 인식이 안 돼요. 말해 본 다음 정답 보기를 눌러요.'}
-      if(st==='nospeech'){m.className='msg no';m.textContent='소리가 안 들렸어요. 다시 눌러 말해 보세요.'}});
-  document.getElementById('show').onclick=()=>{
-    if(over)return;clearT();stopListen();app.querySelector('.timer i').style.animationPlayState='paused';
-    document.getElementById('hl').textContent=w.e;say(w.e);m.className='msg';m.textContent='내가 말한 단어와 같았나요?';
-    document.getElementById('sb').innerHTML='<button class="btn no" id="tbad">틀렸어요</button><button class="btn ok" id="tgood">맞았어요</button>';
-    document.getElementById('tgood').onclick=()=>end(true);document.getElementById('tbad').onclick=()=>end(false)};
-  document.getElementById('hint').onclick=()=>{if(hint)return;hint=true;const parts=w.e.split(' ');document.getElementById('hl').textContent=parts.map(x=>x[0]+' _'.repeat(x.length-1)).join('   ')};
-  timers.push(setTimeout(()=>end(false,'time'),20000));
+  app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>end(c[+b.dataset.i]));
+  timers.push(setTimeout(()=>end(null),10000));
 }
 function endTest(){
   const L=S.log[tSun]||{},prev=L.test;
@@ -618,6 +540,7 @@ function table(){
 
 
 /* ---------- 오픽 연습 (IM2 목표) ---------- */
+const firsts=x=>x.split(' ').map(t=>t[0]+'…').join(' ');
 let OP=null;
 if(!S.opic)S.opic={};
 const sayAll=arr=>{try{speechSynthesis.cancel();arr.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)})}catch(e){}};
