@@ -101,6 +101,11 @@ main{max-width:860px;margin:0 auto;padding:22px max(5vw,16px) 60px}
 .empty{color:var(--sub);text-align:center;padding:30px 10px}
 @media(max-width:600px){.choices{grid-template-columns:minmax(0,1fr)}.btn.ok,.btn.no{flex:1;min-width:0}}
 .steps{display:grid;gap:8px;margin:14px auto 0;max-width:440px;text-align:left}.steps div{background:var(--soft);border-radius:12px;padding:10px 14px}.steps b{display:block}.steps span{font-size:14px;color:var(--sub)}
+.hintline{font-size:20px;letter-spacing:1px;color:var(--sub);min-height:28px;margin:6px 0;overflow-wrap:anywhere}
+.ans{display:block;width:100%;max-width:560px;margin:8px auto 0;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);resize:none}
+.ans:focus{border-color:var(--blue);outline:none}
+mark.diff{background:var(--hl);color:#141a2b;border-radius:4px;padding:0 3px}
+.timer i.t20{animation-duration:20s}
 .slots{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px}
 .slots.full{border-style:solid;border-color:var(--ok);background:light-dark(#e6f6ee,#173a2a)}
 .slot{font-size:20px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--hl);color:#141a2b;animation:pop .25s ease}
@@ -206,7 +211,7 @@ function home(){
   h+='<div class="set"><label>하루 새 단어<select id="daily">'+[5,10,15,20].map(n=>'<option'+(n===S.daily?' selected':'')+'>'+n+'</option>').join('')+'</select>개</label><label><input type="checkbox" id="auto"'+(S.auto?' checked':'')+'>카드 저절로 넘기기</label></div>';
   const ls=lastSun(),lw=weekWords(ls);
   if(lw.length&&!(S.log[ls]||{}).test)h+='<div class="row"><button class="btn" id="lastT">지난주 시험을 아직 안 봤어요 · '+lw.length+'개 시험 보기</button></div>';
-  h+='<p class="hint">카드: 영어 → 그림 → 뜻 순서로 저절로 나와요. 카드를 누르면 바로 다음 단계로 넘어가요.<br>컴퓨터에서는 1번 키 = 몰라요, 2번 키 = 알아요.</p></div>';
+  h+='<p class="hint">1단계 카드: 영어 → 그림 → 뜻 / 2단계 거꾸로 카드: 뜻 → 그림 → 영어. 카드를 누르면 바로 다음 단계로 넘어가요.<br>컴퓨터에서는 1번 키 = 몰라요, 2번 키 = 알아요.</p></div>';
   app.innerHTML=h;
   const go=document.getElementById('go');if(go)go.onclick=()=>startSession(dueList().slice(0,30).concat(newList(S.daily)));
   const mo=document.getElementById('more');if(mo)mo.onclick=()=>startSession(newList(S.daily));
@@ -258,7 +263,8 @@ function unknown(){
   S.prog[w.e]={lv:0,due:today(),seen:today()};markW(w.e,'카드',false);save();
   phase=2;shown=true;drawCard();say(plain(w.s));
 }
-function finishCards(){
+function finishCards(){startReverse(seen)}
+function afterCards(){
   const t=today();
   markStreak();
   S.doneDate=t;const L=S.log[t]||{};L.new=[...new Set((L.new||[]).concat(sessNew))];L.done=true;S.log[t]=L;save();prog();
@@ -267,6 +273,33 @@ function finishCards(){
   if(pool.length)startSent(pool);else endScreen(null);
 }
 
+/* ---------- 2단계 거꾸로 카드: 뜻 → 그림 → 영어 ---------- */
+let RQ=[],rTotal=0,rFailed=new Set(),rShown=false;
+const blanks=e=>e.split(' ').map(x=>'_ '.repeat(x.length).trim()).join('   ');
+function startReverse(list){
+  if(!list.length){afterCards();return}
+  RQ=shuf(list);rTotal=list.length;rFailed=new Set();
+  app.innerHTML='<div class="card"><div class="big">2단계 거꾸로 카드</div><p class="hint">이번에는 한국어 뜻과 그림을 보고 <b>영어를 스스로 떠올려요.</b><br>소리 내어 말해 본 다음 정답을 확인하세요. 몰랐던 단어는 다시 나와요.</p><div class="row"><button class="btn main" id="rgo">시작</button></div></div>';
+  document.getElementById('rgo').onclick=()=>{rShown=false;rDraw()};
+}
+function rDraw(){
+  clearT();
+  if(!RQ.length){afterCards();return}
+  const w=RQ[0],doneN=rTotal-new Set(RQ.map(x=>x.e)).size;
+  let h='<div class="card"><div class="top"><span>'+doneN+' / '+rTotal+(rFailed.has(w.e)?' · 다시 보는 단어':'')+'</span><span class="tag">② 뜻 → 영어</span></div><div class="sbar"><i style="width:'+(doneN/rTotal*100)+'%"></i></div>';
+  h+='<div class="stage" id="stage"><div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div>';
+  if(!rShown)h+='<div class="hintline en">'+esc(blanks(w.e))+'</div><p class="hint">영어로 뭐였죠? 입으로 말해 본 다음 눌러요.</p></div><div class="row"><button class="btn main" id="nx">정답 보기</button></div>';
+  else h+='<div class="word en"><mark>'+esc(w.e)+'</mark></div><div class="sent"><div class="e en">'+hi(w.s)+'</div><div class="k">'+esc(w.t)+'</div></div></div><div class="row"><button class="say" id="sw">다시 듣기</button></div><div class="row"><button class="btn no" id="bad">몰랐어요</button><button class="btn ok" id="good">떠올렸어요</button></div>';
+  h+='</div>';app.innerHTML=h;
+  const reveal=()=>{if(!rShown){rShown=true;rDraw();say(w.e)}};
+  document.getElementById('stage').onclick=reveal;
+  const nx=document.getElementById('nx');if(nx)nx.onclick=reveal;
+  const sw=document.getElementById('sw');if(sw)sw.onclick=()=>say(w.e+'. '+plain(w.s));
+  const g=document.getElementById('good');if(g)g.onclick=()=>{RQ.shift();rShown=false;rDraw()};
+  const b=document.getElementById('bad');if(b)b.onclick=()=>{
+    if(!rFailed.has(w.e)){rFailed.add(w.e);markW(w.e,'거꾸로 카드',false);const p=S.prog[w.e];if(p){p.lv=Math.min(p.lv,1);p.due=addDays(1)}save()}
+    RQ.push(RQ.shift());rShown=false;rDraw()};
+}
 
 /* ---------- 문장: 학습 → 스피드 게임 → 테스트 ---------- */
 let SN=[],si=0,sDone=[],sMiss=0,sPerfect=0,sHint=0,sScore=0,sCombo=0,sRight=0;
@@ -316,22 +349,61 @@ function sGame(){
   app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>end(c[+b.dataset.i]));
   timers.push(setTimeout(()=>end(null),10000));
 }
+const NOAP={dont:"don't",doesnt:"doesn't",didnt:"didn't",cant:"can't",wont:"won't",isnt:"isn't",arent:"aren't",wasnt:"wasn't",werent:"weren't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",havent:"haven't",hasnt:"hasn't",lets:"let's",im:"i'm",ive:"i've",youre:"you're",theyre:"they're",whats:"what's",thats:"that's",theres:"there's",heres:"here's",wheres:"where's",its:"it's",youll:"you'll",youve:"you've"};
+const norm=x=>(' '+x.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[a-z]+/g,t=>NOAP[t]||t)+' ').replace(/won't/g,'will not').replace(/can't/g,'can not').replace(/cannot/g,'can not').replace(/n't/g,' not').replace(/let's/g,'let us').replace(/'ll/g,' will').replace(/'re/g,' are').replace(/'m /g,' am ').replace(/'d /g,' would ').replace(/'ve/g,' have').replace(/'s /g,' is ').replace(/[^a-z0-9' -]/g,' ').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const close=(a,b)=>a===b||(b.length>=5&&lev(a,b)<=1);
+function grade(user,ans){
+  const u=norm(user).split(' ').filter(Boolean),a=norm(ans).split(' ').filter(Boolean);
+  if(u.join(' ')===a.join(' '))return{ok:true,slip:false};
+  if(u.length===a.length&&u.every((x,i)=>close(x,a[i])))return{ok:true,slip:true};
+  return{ok:false,miss:new Set(a.filter(x=>!u.includes(x)))};
+}
+const firsts=x=>x.split(' ').map(t=>t[0]+'…').join(' ');
 function sTest(){
   clearT();
   if(si>=SN.length){const t=today(),L=S.log[t]||{};L.sent={n:SN.length,ok:sPerfect,game:sScore};S.log[t]=L;save();endScreen(null,{n:SN.length,perfect:sPerfect,score:sScore});return}
-  const w=SN[si],T=toks(w),order=shuf(T.map((t,i)=>i));sDone=[];sMiss=0;sHint=0;
+  const w=SN[si],ans=plain(w.s);let hint=0,tries=0;
   app.innerHTML='<div class="card">'+head(2,si,SN.length)+'<div class="pic" style="font-size:56px" aria-hidden="true">'+esc(w.p)+'</div><div class="mean" style="font-size:21px">'+esc(w.t)+'</div>'+
-    '<div class="slots" id="slots"></div><div class="toks">'+order.map(i=>'<button class="tok en" data-i="'+i+'">'+esc(T[i])+'</button>').join('')+'</div><div class="msg" id="msg"></div><div class="row" id="sb"><button class="say" id="hint">힌트 (다음 단어)</button></div></div>';
+    '<p class="hint">이 말을 영어로 직접 써 보세요. 오늘 단어: <b class="en">'+esc(w.e)+'</b></p><div class="hintline en" id="hl"></div>'+
+    '<textarea id="ans" class="ans en" rows="2" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="영어 문장을 써 보세요"></textarea>'+
+    '<div class="msg" id="msg"></div><div id="cor"></div><div class="row" id="sb"><button class="say" id="hint">힌트</button><button class="say" id="pz">모르겠어요 · 조각으로 풀기</button><button class="btn main" id="chk">확인</button></div></div>';
+  const box=document.getElementById('ans'),msg=document.getElementById('msg');
+  try{box.focus()}catch(e){}
+  const done=(ok,text)=>{
+    if(ok&&hint===0&&tries===0)sPerfect++;
+    if(!ok)markW(w.e,'문장 테스트',false);
+    box.disabled=true;msg.className='msg '+(ok?'ok':'no');msg.textContent=text;say(ans);
+    document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
+    document.getElementById('lis2').onclick=()=>say(ans);document.getElementById('nx2').onclick=()=>{si++;sTest()};
+  };
+  const show=miss=>{document.getElementById('cor').innerHTML='<div class="sent"><div class="e en">'+toks(w).map(t=>{const n=norm(t);return miss&&n.split(' ').some(x=>miss.has(x))?'<mark class="diff">'+esc(t)+'</mark>':esc(t)}).join(' ')+'</div><div class="k">정답 문장'+(miss?' · 노란색이 빠졌거나 틀린 부분이에요':'')+'</div></div>'};
+  const check=()=>{
+    const v=box.value.trim();if(!v){msg.className='msg no';msg.textContent='먼저 영어로 써 보세요';return}
+    const g=grade(v,ans);
+    if(g.ok){show(null);done(true,g.slip?'정답! (철자 하나만 확인해 보세요)':(hint||tries?'정답!':'완벽해요! 한 번에 맞혔어요.'));return}
+    tries++;
+    if(tries<2){msg.className='msg no';msg.textContent='조금 달라요. 한 번 더 고쳐 써 보세요. (힌트를 봐도 돼요)';return}
+    show(g.miss);done(false,'아쉬워요. 정답 문장을 소리 내어 따라 읽어 보세요.');
+  };
+  document.getElementById('chk').onclick=check;
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();check()}});
+  document.getElementById('hint').onclick=()=>{hint++;const hl=document.getElementById('hl');
+    if(hint===1)hl.textContent=firsts(ans);else{const T=toks(w),k=Math.ceil(T.length/2);hl.textContent=T.slice(0,k).join(' ')+' '+T.slice(k).map(t=>t[0]+'…').join(' ')}box.focus()};
+  document.getElementById('pz').onclick=()=>sPuzzle(w);
+}
+function sPuzzle(w){
+  clearT();
+  const T=toks(w),order=shuf(T.map((t,i)=>i));sDone=[];
+  app.innerHTML='<div class="card">'+head(2,si,SN.length)+'<div class="pic" style="font-size:56px" aria-hidden="true">'+esc(w.p)+'</div><div class="mean" style="font-size:21px">'+esc(w.t)+'</div>'+
+    '<p class="hint">조각을 순서대로 눌러 문장을 완성해요.</p><div class="slots" id="slots"></div><div class="toks">'+order.map(i=>'<button class="tok en" data-i="'+i+'">'+esc(T[i])+'</button>').join('')+'</div><div class="msg" id="msg"></div><div class="row" id="sb"></div></div>';
   const slots=document.getElementById('slots'),msg=document.getElementById('msg');
-  const put=b=>{b.disabled=true;b.classList.add('used');sDone.push(b.textContent);slots.insertAdjacentHTML('beforeend','<span class="slot en">'+esc(b.textContent)+'</span>');
-    if(sDone.length===T.length){const ok=sMiss===0&&sHint===0;if(ok)sPerfect++;
-      msg.className='msg '+(ok?'ok':'no');msg.textContent=ok?'성공! 한 번에 맞혔어요.':'완성! (틀림 '+sMiss+'번, 힌트 '+sHint+'번) 한 번 더 들어 봐요.';slots.classList.add('full');say(plain(w.s));
-      document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
-      document.getElementById('lis2').onclick=()=>say(plain(w.s));document.getElementById('nx2').onclick=()=>{si++;sTest()}}};
   app.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{
-    if(b.textContent===T[sDone.length]){put(b);if(sDone.length<T.length)msg.textContent=''}
-    else{sMiss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');msg.className='msg no';msg.textContent='다음에 올 단어가 아니에요'}});
-  document.getElementById('hint').onclick=()=>{if(sDone.length>=T.length)return;sHint++;const nb=[...app.querySelectorAll('.tok:not(.used)')].find(b=>b.textContent===T[sDone.length]);if(nb)put(nb)};
+    if(b.textContent===T[sDone.length]){b.disabled=true;b.classList.add('used');sDone.push(b.textContent);slots.insertAdjacentHTML('beforeend','<span class="slot en">'+esc(b.textContent)+'</span>');msg.textContent='';
+      if(sDone.length===T.length){slots.classList.add('full');msg.className='msg ok';msg.textContent='완성! 내일은 직접 써 봐요.';say(plain(w.s));
+        document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
+        document.getElementById('lis2').onclick=()=>say(plain(w.s));document.getElementById('nx2').onclick=()=>{si++;sTest()}}}
+    else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');msg.className='msg no';msg.textContent='다음에 올 단어가 아니에요'}});
 }
 
 /* ---------- 스피드 게임 ---------- */
@@ -382,7 +454,7 @@ function sundayHome(){
   let h='<div class="card"><div class="top"><span>일요일은 시험 보는 날</span><span class="tag">'+shift(sun,-6).slice(5).replace('-','/')+' ~ '+shift(sun,-1).slice(5).replace('-','/')+'</span></div>';
   if(!ws.length)h+='<div class="mean">이번 주에 공부한 단어가 없어요</div><p class="hint">내일(월요일)부터 하루 10개씩 시작해요.</p>';
   else if(T)h+='<div class="big">'+T.score+' / '+T.n+'</div><p class="hint">이번 주 시험을 봤어요'+(T.best>T.score?' · 최고 '+T.best+'점':'')+'. 내일부터 새 단어를 공부해요.</p><div class="row"><button class="btn" id="tr">다시 보기</button>'+(T.wrongs&&T.wrongs.length?'<button class="btn main" id="tw">틀린 '+T.wrongs.length+'개 다시 공부하기</button>':'')+'</div>';
-  else h+='<div class="big">'+ws.length+'문제</div><p class="hint">이번 주 '+days+'일 동안 공부한 단어 '+ws.length+'개를 시험 봐요.<br>문제마다 10초 안에 답을 골라요. 약 '+Math.max(1,Math.ceil(ws.length*6/60))+'분 걸려요.</p><div class="row"><button class="btn main" id="ts">시험 시작</button></div>';
+  else h+='<div class="big">'+ws.length+'문제</div><p class="hint">이번 주 '+days+'일 동안 공부한 단어 '+ws.length+'개를 시험 봐요.<br>한국어를 보고 영어를 <b>직접 써요.</b> 문제마다 20초, 막히면 첫 글자 힌트를 볼 수 있어요. 약 '+Math.max(1,Math.ceil(ws.length*14/60))+'분 걸려요.</p><div class="row"><button class="btn main" id="ts">시험 시작</button></div>';
   h+='<div class="stats"><div><b>'+days+'일</b><span>이번 주 공부</span></div><div><b>'+streakNow()+'일</b><span>연속 공부</span></div><div><b>'+learned()+'</b><span>공부한 단어</span></div></div></div>';
   app.innerHTML=h;
   const ts=document.getElementById('ts');if(ts)ts.onclick=()=>startTest(sun);
@@ -397,24 +469,26 @@ function startTest(sun){
 function tq(){
   clearT();
   if(ti>=TT.length){endTest();return}
-  const {w,type}=TT[ti],c=shuf([w].concat(shuf(all().filter(x=>x.e!==w.e)).slice(0,3)));
-  let h='<div class="card"><div class="top"><span>주간 시험 '+(ti+1)+' / '+TT.length+'</span><span>맞힌 문제 '+tScore+'</span></div><div class="sbar"><i style="width:'+(ti/TT.length*100)+'%"></i></div><div class="timer"><i class="run"></i></div>';
-  if(type==='mean')h+='<div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div><p class="hint">이 뜻의 영어를 고르세요</p>';
-  else h+='<div class="sent"><div class="e en">'+esc(w.s).replace(/\{(.*?)\}/,'_____')+'</div><div class="k">'+esc(w.t)+'</div></div><p class="hint">빈칸에 들어갈 단어를 고르세요</p>';
-  h+='<div class="choices">'+c.map((x,i)=>'<button class="en" data-i="'+i+'">'+esc(x.e)+'</button>').join('')+'</div><div class="msg" id="msg"></div></div>';
+  const {w,type}=TT[ti];let hint=false,over=false;
+  let h='<div class="card"><div class="top"><span>주간 시험 '+(ti+1)+' / '+TT.length+'</span><span>맞힌 문제 '+tScore+'</span></div><div class="sbar"><i style="width:'+(ti/TT.length*100)+'%"></i></div><div class="timer"><i class="run t20"></i></div>';
+  if(type==='mean')h+='<div class="pic" aria-hidden="true">'+esc(w.p)+'</div><div class="mean">'+esc(w.k)+'</div><p class="hint">이 뜻의 영어 단어를 써요</p>';
+  else h+='<div class="sent"><div class="e en">'+esc(w.s).replace(/\{(.*?)\}/,'_____')+'</div><div class="k">'+esc(w.t)+'</div></div><p class="hint">빈칸에 들어갈 단어를 써요</p>';
+  h+='<div class="hintline en" id="hl">'+esc(blanks(w.e))+'</div><input id="ans" class="ans en" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="영어로 쓰기" enterkeyhint="done">'+
+     '<div class="msg" id="msg"></div><div class="row"><button class="say" id="hint">첫 글자 힌트</button><button class="btn main" id="chk">확인</button></div></div>';
   app.innerHTML=h;
-  let over=false;
-  const end=pick=>{
+  const box=document.getElementById('ans'),m=document.getElementById('msg');try{box.focus()}catch(e){}
+  const end=timeout=>{
     if(over)return;over=true;clearT();
-    const ok=pick&&pick.e===w.e,m=document.getElementById('msg');
+    const v=norm(box.value),a=norm(w.e),ok=!!v&&close(v,a);box.disabled=true;
     app.querySelector('.timer i').style.animationPlayState='paused';
-    app.querySelectorAll('.choices button').forEach(x=>{x.disabled=true;const v=c[+x.dataset.i];if(v.e===w.e)x.classList.add('right');else if(pick&&v.e===pick.e)x.classList.add('bad')});
-    if(ok){tScore++;m.className='msg ok';m.textContent='정답!'}
-    else{tWrong.push(w.e);markW(w.e,'일요일 시험',!pick);const p=S.prog[w.e];if(p){p.lv=0;p.due=addDays(1)}save();m.className='msg no';m.textContent=(pick?'아쉬워요! ':'시간 끝! ')+w.e+' = '+w.k}
-    timers.push(setTimeout(()=>{ti++;tq()},ok?700:1800));
+    if(ok){tScore++;m.className='msg ok';m.textContent=v===a?'정답! '+w.e:'정답! (철자 확인: '+w.e+')'}
+    else{tWrong.push(w.e);markW(w.e,'일요일 시험',timeout&&!v);const p=S.prog[w.e];if(p){p.lv=0;p.due=addDays(1)}save();m.className='msg no';m.textContent=(timeout&&!v?'시간 끝! ':'아쉬워요! ')+'정답은 '+w.e+' ('+w.k+')'}
+    say(w.e);timers.push(setTimeout(()=>{ti++;tq()},ok?1000:2400));
   };
-  app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>end(c[+b.dataset.i]));
-  timers.push(setTimeout(()=>end(null),10000));
+  document.getElementById('chk').onclick=()=>end(false);
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();end(false)}});
+  document.getElementById('hint').onclick=()=>{if(hint)return;hint=true;const parts=w.e.split(' ');document.getElementById('hl').textContent=parts.map(x=>x[0]+' _'.repeat(x.length-1)).join('   ');box.focus()};
+  timers.push(setTimeout(()=>end(true),20000));
 }
 function endTest(){
   const L=S.log[tSun]||{},prev=L.test;
