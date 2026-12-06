@@ -1,0 +1,227 @@
+{
+  "tips": [
+    ["That's a good question. Let me think.", "좋은 질문이네요. 생각 좀 해 볼게요."],
+    ["Well, to be honest,", "음, 솔직히 말하면,"],
+    ["Let me tell you about it.", "그것에 대해 말씀드릴게요."],
+    ["How can I say this?", "이걸 어떻게 말하죠?"],
+    ["Anyway,", "어쨌든,"],
+    ["I remember one time,", "한번은 이런 일이 있었어요,"],
+    ["It was really fun.", "정말 재미있었어요."],
+    ["That's why I like it so much.", "그래서 제가 그걸 아주 좋아해요."],
+    ["So that's all about my ...", "그래서 제 ...에 대한 이야기는 여기까지예요."],
+    ["Thank you for listening.", "들어 주셔서 감사해요."]
+  ],
+  "topics": [
+    {
+      "id": "intro",
+      "title": "자기소개",
+      "q": "Let's start the interview now. Tell me a little bit about yourself.",
+      "qk": "인터뷰를 시작할게요. 자기소개를 조금 해 주세요.",
+      "lines": [
+        ["Hello, nice to meet you.", "안녕하세요, 만나서 반가워요."],
+        ["I'm a woman in my forties, and I live in Seoul.", "저는 40대 여성이고, 서울에 살아요."],
+        ["I worked as a manager at a big coffee chain for about eighteen years.", "저는 큰 커피 전문점에서 약 18년 동안 점장으로 일했어요."],
+        ["I managed more than ten staff members and took care of sales, ordering, and customer service.", "직원 10명 넘게 관리했고, 매출, 발주, 고객 서비스를 맡았어요."],
+        ["Before that, I worked at an airline reservation center, and I also lived in Australia for one year.", "그 전에는 항공사 예약 센터에서 일했고, 호주에서 1년 동안 살기도 했어요."],
+        ["These days, I'm looking for an office job.", "요즘은 사무직 일자리를 찾고 있어요."],
+        ["So I'm studying English and computer skills like Google Sheets and Notion.", "그래서 영어와 구글 시트, 노션 같은 컴퓨터 실력을 공부하고 있어요."],
+        ["In my free time, I like going to cafés and taking walks in the park.", "쉬는 시간에는 카페에 가고 공원을 산책하는 걸 좋아해요."],
+        ["I'm a hard-working and careful person.", "저는 성실하고 꼼꼼한 사람이에요."],
+        ["Thank you for listening.", "들어 주셔서 감사해요."]
+      ],
+      "keys": [["I worked as a ... for ... years.", "저는 ...년 동안 ...로 일했어요."], ["These days, I'm looking for ...", "요즘 ...을 찾고 있어요."], ["In my free time, I like ...ing.", "쉬는 시간에는 ...하는 걸 좋아해요."]]
+    },
+    {
+      "id": "home",
+      "title": "사는 집",
+      "q": "Tell me about your home. What does it look like? How many rooms are there?",
+      "qk": "사는 집에 대해 말해 주세요. 어떻게 생겼고 방은 몇 개인가요?",
+      "lines": [
+        ["Let me tell you about my home.", "제 집에 대해 말씀드릴게요."],
+        ["I live in an apartment in Seoul.", "저는 서울의 아파트에 살아요."],
+        ["It's not very big, but it's clean and comfortable.", "아주 크지는 않지만 깨끗하고 편안해요."],
+        ["There is a living room, a kitchen, a bathroom, and two bedrooms.", "거실, 주방, 욕실, 그리고 침실 두 개가 있어요."],
+        ["My favorite place is the living room.", "제가 제일 좋아하는 곳은 거실이에요."],
+        ["There is a big window, so I get a lot of sunlight in the morning.", "큰 창문이 있어서 아침에 햇빛이 많이 들어와요."],
+        ["I usually drink coffee and study English there.", "저는 보통 거기서 커피를 마시고 영어 공부를 해요."],
+        ["I like to keep my home tidy, so I clean it every weekend.", "저는 집을 깔끔하게 두는 걸 좋아해서 주말마다 청소해요."],
+        ["My home is the most relaxing place for me.", "제 집은 저에게 가장 편안한 곳이에요."]
+      ],
+      "keys": [["There is/are ...", "...이 있어요."], ["My favorite place is ...", "제가 제일 좋아하는 곳은 ...이에요."], ["I like to keep ... tidy.", "...을 깔끔하게 두는 걸 좋아해요."]]
+    },
+    {
+      "id": "neighborhood",
+      "title": "우리 동네",
+      "q": "Describe your neighborhood. What is it like? What can you see there?",
+      "qk": "동네를 설명해 주세요. 어떤 곳이고, 무엇이 있나요?",
+      "lines": [
+        ["I live in a busy neighborhood in Seoul.", "저는 서울의 붐비는 동네에 살아요."],
+        ["It's very convenient because there is a subway station near my home.", "집 근처에 지하철역이 있어서 아주 편리해요."],
+        ["There are many cafés, restaurants, and a big supermarket.", "카페, 식당, 큰 마트가 많이 있어요."],
+        ["There is also a small park, so I often take a walk there in the evening.", "작은 공원도 있어서 저녁에 자주 산책해요."],
+        ["The streets are clean, and the people are friendly.", "거리는 깨끗하고 사람들은 친절해요."],
+        ["On weekends, it gets crowded because many people come to eat and shop.", "주말에는 먹고 쇼핑하러 오는 사람이 많아서 붐벼요."],
+        ["But I don't mind, because it feels lively.", "하지만 활기차게 느껴져서 괜찮아요."],
+        ["I really like my neighborhood, and I want to live here for a long time.", "저는 우리 동네가 정말 좋고, 여기서 오래 살고 싶어요."]
+      ],
+      "keys": [["It's very convenient because ...", "...해서 아주 편리해요."], ["It gets crowded on weekends.", "주말에는 붐벼요."], ["I don't mind.", "저는 괜찮아요."]]
+    },
+    {
+      "id": "cafe",
+      "title": "카페 가기",
+      "q": "You indicated that you like going to cafés. Tell me about your favorite café. Why do you like it?",
+      "qk": "카페 가는 걸 좋아한다고 하셨네요. 좋아하는 카페에 대해 말해 주세요. 왜 좋아하나요?",
+      "lines": [
+        ["I love going to cafés. Actually, I worked at a coffee shop for many years.", "저는 카페 가는 걸 정말 좋아해요. 사실 저는 커피 전문점에서 오래 일했어요."],
+        ["My favorite café is a small place near my home.", "제가 제일 좋아하는 카페는 집 근처의 작은 곳이에요."],
+        ["It has big windows, warm lights, and soft music.", "큰 창문, 따뜻한 조명, 잔잔한 음악이 있어요."],
+        ["I usually order a café latte, because it's not too bitter.", "보통 카페라테를 시켜요, 너무 쓰지 않거든요."],
+        ["I go there about twice a week.", "일주일에 두 번 정도 가요."],
+        ["I read a book or study English for an hour or two.", "한두 시간 동안 책을 읽거나 영어 공부를 해요."],
+        ["The staff are very friendly, and they remember my order.", "직원들이 아주 친절하고 제 주문을 기억해요."],
+        ["When I'm there, I feel calm and happy.", "거기 있으면 마음이 차분하고 행복해요."],
+        ["That's why I like that café so much.", "그래서 저는 그 카페를 아주 좋아해요."]
+      ],
+      "keys": [["I usually order ...", "보통 ...을 시켜요."], ["I go there about twice a week.", "일주일에 두 번쯤 가요."], ["When I'm there, I feel ...", "거기 있으면 ...한 기분이 들어요."]]
+    },
+    {
+      "id": "park",
+      "title": "공원 가기·산책",
+      "q": "You said you go to parks. Tell me about a park you often go to. What do you do there?",
+      "qk": "공원에 간다고 하셨네요. 자주 가는 공원과 거기서 하는 일을 말해 주세요.",
+      "lines": [
+        ["I often go to a park near the Han River.", "저는 한강 근처 공원에 자주 가요."],
+        ["It takes about fifteen minutes from my home.", "집에서 15분 정도 걸려요."],
+        ["The park is very big, and there are many trees and flowers.", "공원이 아주 크고 나무와 꽃이 많아요."],
+        ["I usually go there in the evening after dinner.", "저는 보통 저녁 먹고 나서 가요."],
+        ["I walk for about an hour and listen to music.", "한 시간쯤 걸으면서 음악을 들어요."],
+        ["Sometimes I sit on a bench and watch the river.", "가끔은 벤치에 앉아서 강을 바라봐요."],
+        ["Walking helps me relax and sleep well.", "걷기는 마음을 편하게 해 주고 잠도 잘 오게 해요."],
+        ["In spring, there are a lot of cherry blossoms, so it's really beautiful.", "봄에는 벚꽃이 많아서 정말 예뻐요."],
+        ["Going to the park is the best part of my day.", "공원에 가는 건 하루 중 가장 좋은 시간이에요."]
+      ],
+      "keys": [["It takes about ... minutes.", "...분쯤 걸려요."], ["Sometimes I ...", "가끔은 ...해요."], ["... helps me relax.", "...은 마음을 편하게 해 줘요."]]
+    },
+    {
+      "id": "music",
+      "title": "음악 감상",
+      "q": "You indicated that you enjoy listening to music. What kind of music do you like, and when do you listen to it?",
+      "qk": "음악 감상을 좋아한다고 하셨네요. 어떤 음악을 좋아하고 언제 듣나요?",
+      "lines": [
+        ["I really enjoy listening to music.", "저는 음악 듣는 걸 정말 좋아해요."],
+        ["I like calm music, like ballads and jazz.", "발라드나 재즈 같은 잔잔한 음악을 좋아해요."],
+        ["I also like old pop songs from the nineties.", "90년대 옛날 팝송도 좋아해요."],
+        ["I usually listen to music on my phone with earphones.", "보통 휴대폰으로 이어폰을 끼고 들어요."],
+        ["I listen to music when I take a walk, when I clean my home, and before I go to sleep.", "산책할 때, 집 청소할 때, 그리고 자기 전에 음악을 들어요."],
+        ["When I listened to pop songs in Australia, it helped my English a lot.", "호주에서 팝송을 들었을 때 영어에 많은 도움이 됐어요."],
+        ["Music changes my mood.", "음악은 제 기분을 바꿔 줘요."],
+        ["When I'm tired, a good song makes me feel better.", "피곤할 때 좋은 노래를 들으면 기분이 나아져요."]
+      ],
+      "keys": [["I like calm music, like ...", "...같은 잔잔한 음악을 좋아해요."], ["I listen to music when I ...", "...할 때 음악을 들어요."], ["... makes me feel better.", "...은 기분을 나아지게 해요."]]
+    },
+    {
+      "id": "movie",
+      "title": "영화 보기",
+      "q": "You said you like watching movies. Tell me about the last movie you watched.",
+      "qk": "영화 보는 걸 좋아한다고 하셨네요. 마지막으로 본 영화에 대해 말해 주세요.",
+      "lines": [
+        ["I like watching movies at home on weekends.", "저는 주말에 집에서 영화 보는 걸 좋아해요."],
+        ["I usually watch dramas or comedies, because I like happy endings.", "행복한 결말을 좋아해서 보통 드라마나 코미디를 봐요."],
+        ["The last movie I watched was a Korean family drama.", "마지막으로 본 영화는 한국 가족 드라마였어요."],
+        ["I watched it last Saturday night with a cup of tea.", "지난 토요일 밤에 차 한 잔과 함께 봤어요."],
+        ["It was about a mother and a daughter who had a hard time, but they became closer in the end.", "힘든 시간을 보냈지만 결국 더 가까워지는 엄마와 딸에 대한 이야기였어요."],
+        ["The story was simple, but it was very touching.", "이야기는 단순했지만 아주 감동적이었어요."],
+        ["I cried a little at the end.", "마지막에 조금 울었어요."],
+        ["I think movies are a great way to relax after a busy week.", "영화는 바쁜 한 주를 보내고 쉬기에 아주 좋은 방법이라고 생각해요."]
+      ],
+      "keys": [["The last movie I watched was ...", "마지막으로 본 영화는 ...였어요."], ["It was about ...", "...에 대한 이야기였어요."], ["It was very touching.", "아주 감동적이었어요."]]
+    },
+    {
+      "id": "travel",
+      "title": "해외여행·호주 경험",
+      "q": "Tell me about a memorable trip you took abroad. Where did you go, and what happened?",
+      "qk": "기억에 남는 해외여행에 대해 말해 주세요. 어디에 갔고 무슨 일이 있었나요?",
+      "lines": [
+        ["The most memorable trip for me was my time in Australia.", "저에게 가장 기억에 남는 여행은 호주에서 보낸 시간이에요."],
+        ["I went there on a working holiday visa, and I stayed for one year.", "워킹홀리데이 비자로 가서 1년 동안 지냈어요."],
+        ["At first, it was really hard because my English was not good.", "처음에는 영어를 잘 못해서 정말 힘들었어요."],
+        ["I worked at a café, and I talked with customers every day.", "카페에서 일하면서 매일 손님들과 이야기했어요."],
+        ["Little by little, I got used to speaking English.", "조금씩 영어로 말하는 데 익숙해졌어요."],
+        ["On my days off, I traveled to beautiful beaches and national parks.", "쉬는 날에는 아름다운 해변과 국립공원으로 여행을 갔어요."],
+        ["I remember one time, I saw kangaroos in the wild, and I was so surprised.", "한번은 야생 캥거루를 봤는데 정말 깜짝 놀랐어요."],
+        ["I met many friends from different countries.", "여러 나라에서 온 친구들을 많이 만났어요."],
+        ["That year made me braver and more confident.", "그 1년이 저를 더 용감하고 자신감 있게 만들어 줬어요."]
+      ],
+      "keys": [["The most memorable trip was ...", "가장 기억에 남는 여행은 ...였어요."], ["At first, it was hard because ...", "처음에는 ...해서 힘들었어요."], ["Little by little, I got used to ...", "조금씩 ...에 익숙해졌어요."]]
+    },
+    {
+      "id": "domestic",
+      "title": "국내 여행",
+      "q": "Tell me about a place in your country that you like to visit. Why do you like it?",
+      "qk": "국내에서 가기 좋아하는 곳에 대해 말해 주세요. 왜 좋아하나요?",
+      "lines": [
+        ["I like to visit Gyeongju.", "저는 경주에 가는 걸 좋아해요."],
+        ["It's an old city with a long history.", "역사가 긴 오래된 도시예요."],
+        ["There are many old temples, palaces, and beautiful parks.", "오래된 절과 궁궐, 예쁜 공원이 많아요."],
+        ["It takes about two and a half hours by KTX from Seoul.", "서울에서 KTX로 두 시간 반쯤 걸려요."],
+        ["Last time, I rented a bike and rode around the city.", "지난번에는 자전거를 빌려서 도시를 돌아다녔어요."],
+        ["At night, the old buildings had lights on, and they looked amazing.", "밤에는 오래된 건물에 불이 켜져서 정말 멋져 보였어요."],
+        ["I also tried some local food, like Gyeongju bread.", "경주빵 같은 그 지역 음식도 먹어 봤어요."],
+        ["Gyeongju is quiet and peaceful, so I can really relax there.", "경주는 조용하고 평화로워서 거기서 정말 쉴 수 있어요."]
+      ],
+      "keys": [["It takes about ... by KTX.", "KTX로 ...쯤 걸려요."], ["Last time, I ...", "지난번에는 ...했어요."], ["I also tried ...", "...도 해 봤어요/먹어 봤어요."]]
+    },
+    {
+      "id": "shopping",
+      "title": "쇼핑",
+      "q": "Tell me about where you usually go shopping and what you buy.",
+      "qk": "보통 어디서 쇼핑하고 무엇을 사는지 말해 주세요.",
+      "lines": [
+        ["I usually go grocery shopping once a week.", "저는 보통 일주일에 한 번 장을 봐요."],
+        ["I go to a big supermarket near my home.", "집 근처 큰 마트에 가요."],
+        ["I buy fruits, vegetables, milk, and some snacks.", "과일, 채소, 우유, 간식을 사요."],
+        ["These days, I also shop online a lot, because it's fast and convenient.", "요즘은 빠르고 편리해서 온라인 쇼핑도 많이 해요."],
+        ["If I order before midnight, it arrives the next morning.", "밤 12시 전에 주문하면 다음 날 아침에 도착해요."],
+        ["Before I buy something, I always compare the prices.", "뭔가 사기 전에는 항상 가격을 비교해요."],
+        ["I try not to spend too much money.", "돈을 너무 많이 쓰지 않으려고 해요."],
+        ["Last month, I bought a tablet PC for studying, and I'm really happy with it.", "지난달에 공부하려고 태블릿을 샀는데 정말 만족해요."]
+      ],
+      "keys": [["I go grocery shopping once a week.", "일주일에 한 번 장을 봐요."], ["Before I buy something, I ...", "뭔가 사기 전에 ...해요."], ["I'm really happy with it.", "그거 정말 만족해요."]]
+    },
+    {
+      "id": "recycling",
+      "title": "돌발: 재활용",
+      "q": "Tell me about recycling in your country. How do people recycle, and what do you do?",
+      "qk": "당신 나라의 재활용에 대해 말해 주세요. 사람들은 어떻게 재활용하고 당신은 어떻게 하나요?",
+      "lines": [
+        ["In Korea, recycling is very important.", "한국에서는 재활용이 아주 중요해요."],
+        ["Most apartments have a recycling area.", "대부분의 아파트에는 분리수거하는 곳이 있어요."],
+        ["We separate paper, plastic, cans, and glass bottles.", "종이, 플라스틱, 캔, 유리병을 나눠서 버려요."],
+        ["Food waste goes in a different bin.", "음식물 쓰레기는 다른 통에 버려요."],
+        ["In my apartment, we can recycle every day.", "우리 아파트에서는 매일 분리수거를 할 수 있어요."],
+        ["Before I throw away plastic bottles, I wash them and take off the labels.", "페트병을 버리기 전에 씻고 라벨을 떼요."],
+        ["When I worked at a café, we also recycled cups and milk cartons every day.", "카페에서 일할 때도 매일 컵과 우유팩을 분리수거했어요."],
+        ["It takes some time, but I think it's good for the environment.", "시간이 좀 걸리지만 환경에 좋다고 생각해요."]
+      ],
+      "keys": [["We separate A, B, and C.", "A, B, C를 나눠요."], ["Before I throw away ..., I ...", "...을 버리기 전에 ...해요."], ["It's good for the environment.", "환경에 좋아요."]]
+    },
+    {
+      "id": "roleplay",
+      "title": "롤플레이: 전화로 문의하기",
+      "q": "I'd like to give you a situation and ask you to act it out. You want to take a cooking class. Call the cooking school and ask three or four questions about the class.",
+      "qk": "상황극이에요. 요리 수업을 듣고 싶어요. 요리 학원에 전화해서 수업에 대해 서너 가지 질문하세요.",
+      "lines": [
+        ["Hello, I'm calling about your cooking class.", "안녕하세요, 요리 수업 때문에 전화드렸어요."],
+        ["I saw your ad online, and I'm interested in it.", "인터넷에서 광고를 봤는데 관심이 있어서요."],
+        ["Could you tell me what kind of food you teach?", "어떤 요리를 가르치는지 알려 주시겠어요?"],
+        ["Also, what days and times are the classes?", "그리고 수업은 무슨 요일, 몇 시에 있나요?"],
+        ["I'm available on weekday mornings.", "저는 평일 오전에 시간이 돼요."],
+        ["How much does it cost for one month?", "한 달에 얼마예요?"],
+        ["Does the price include the ingredients?", "가격에 재료비도 포함돼 있나요?"],
+        ["And do I need to bring anything, like an apron?", "그리고 앞치마 같은 거 가져가야 하나요?"],
+        ["Okay, thank you so much. I'd like to sign up for the class.", "네, 정말 감사해요. 수업 등록하고 싶어요."]
+      ],
+      "keys": [["I'm calling about ...", "...때문에 전화드렸어요."], ["Could you tell me ...?", "...을 알려 주시겠어요?"], ["Does the price include ...?", "가격에 ...이 포함돼 있나요?"]]
+    }
+  ]
+}
