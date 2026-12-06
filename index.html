@@ -48,7 +48,7 @@ nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);co
   <p class="lead">월~토는 단어 10개와 생활 문장을 새기고, 일요일에는 그 주에 공부한 단어로 시험을 봐요.</p>
   <div class="bar"><i id="barFill"></i></div>
   <div class="prog" id="progTxt">단어를 불러오는 중이에요…</div>
-<div class="ver">버전 12.06-3</div></div></header>
+<div class="ver">버전 12.06-4</div></div></header>
 <nav><div class="in" id="tabs">
   <button data-v="home" aria-pressed="true">오늘 공부</button>
   <button data-v="opic" aria-pressed="false">오픽</button>
@@ -355,7 +355,7 @@ function sTest(){
       document.getElementById('sb').innerHTML='<button class="say" id="lis2">다시 듣기</button><button class="btn main" id="nx2">'+(si+1<SN.length?'다음 문장':'결과 보기')+'</button>';
       document.getElementById('lis2').onclick=()=>say(plain(w.s));document.getElementById('nx2').onclick=()=>{si++;sTest()}}};
   app.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{
-    if(b.textContent===T[sDone.length]){put(b);if(sDone.length<T.length)msg.textContent=''}
+    if(b.textContent===T[sDone.length]){put(b);if(sDone.length<T.length){msg.textContent='';say(b.textContent.replace(/[.,!?]/g,''))}}
     else{sMiss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');msg.className='msg no';msg.textContent='다음에 올 단어가 아니에요'}});
   document.getElementById('hint').onclick=()=>{if(sDone.length>=T.length)return;sHint++;const nb=[...app.querySelectorAll('.tok:not(.used)')].find(b=>b.textContent===T[sDone.length]);if(nb)put(nb)};
 }
@@ -439,7 +439,7 @@ function tq(){
     app.querySelectorAll('.choices button').forEach(x=>{x.disabled=true;const v=c[+x.dataset.i];if(v.e===w.e)x.classList.add('right');else if(pick&&v.e===pick.e)x.classList.add('bad')});
     if(ok){tScore++;m.className='msg ok';m.textContent='정답!'}
     else{tWrong.push(w.e);markW(w.e,'일요일 시험',!pick);const p=S.prog[w.e];if(p){p.lv=0;p.due=addDays(1)}save();m.className='msg no';m.textContent=(pick?'아쉬워요! ':'시간 끝! ')+w.e+' = '+w.k}
-    timers.push(setTimeout(()=>{ti++;tq()},ok?700:1800));
+    say(w.e);timers.push(setTimeout(()=>{ti++;tq()},ok?1100:2200));
   };
   app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>end(c[+b.dataset.i]));
   timers.push(setTimeout(()=>end(null),10000));
